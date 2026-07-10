@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Pharmacy{% endblock %}
+{% block page_title %}Dispensing Queue{% endblock %}
+
+{% block content %}
+
+<!-- Search Patient -->
+
+<div class="card-box mb-4">
+    <h4>Search Patient Prescriptions</h4>
+    <p class="text-muted">
+        Enter patient ID number to view open and dispensed prescriptions
+    </p>
+
+    <form method="POST" class="row g-3">
+
+        <div class="col-md-9">
+            <input
+                type="text"
+                name="id_number"
+                class="form-control"
+                placeholder="Patient ID Number"
+                required>
+        </div>
+
+        <div class="col-md-3">
+            <button class="btn btn-primary w-100">
+                Search
+            </button>
+        </div>
+
+    </form>
+</div>
+
+{% if patient %}
+<div class="card-box mb-4">
+
+    <h5>Patient Details</h5>
+
+    <p><strong>Name:</strong> {{ patient.full_name }}</p>
+    <p><strong>ID Number:</strong> {{ patient.id_number }}</p>
+
+</div>
+{% endif %}
+
+<!-- Drug Side Effects -->
+
+<div class="card-box mb-4">
+
+    <h4>Drug Side Effects Search</h4>
+
+    <form action="/drug_search" method="POST">
+
+        <div class="row">
+
+            <div class="col-md-9">
+                <input
+                    type="text"
+                    name="medicine"
+                    class="form-control"
+                    placeholder="Enter medicine name..."
+                    required>
+            </div>
+
+            <div class="col-md-3">
+                <button class="btn btn-primary w-100">
+                    Check Side Effects
+                </button>
+            </div>
+
+        </div>
+
+    </form>
+
+    {% if side_effects %}
+    <hr>
+
+    <h5>Cloud Search Result</h5>
+
+    <div class="alert alert-info">
+        {{ side_effects }}
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Prescriptions -->
+
+<div class="card-box">
+
+    <h4>Patient Prescriptions</h4>
+
+    <table class="table table-hover align-middle">
+
+        <thead class="table-light">
+            <tr>
+                <th>Patient</th>
+                <th>ID Number</th>
+                <th>Medicine</th>
+                <th>Dosage</th>
+                <th>Instructions</th>
+                <th>Status</th>
+                <th class="text-center">Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for prescription in prescriptions %}
+
+            <tr>
+
+                <td>{{ prescription.full_name }}</td>
+                <td>{{ prescription.id_number }}</td>
+                <td>{{ prescription.medicine_name }}</td>
+                <td>{{ prescription.dosage }}</td>
+                <td>{{ prescription.instructions }}</td>
+
+                <td>
+
+                    {% if prescription.status == "Dispensed" %}
+
+                        <span class="badge bg-success">
+                            Dispensed
+                        </span>
+
+                    {% else %}
+
+                        <span class="badge bg-warning text-dark">
+                            Open
+                        </span>
+
+                    {% endif %}
+
+                </td>
+
+                <td class="text-center">
+
+                    {% if prescription.status != "Dispensed" %}
+
+                        <a href="/dispense/{{ prescription.id }}"
+                           class="btn btn-success btn-sm">
+                            Dispense
+                        </a>
+
+                    {% else %}
+
+                        <button
+                            class="btn btn-secondary btn-sm"
+                            disabled>
+                            Already Dispensed
+                        </button>
+
+                    {% endif %}
+
+                </td>
+
+            </tr>
+
+            {% else %}
+
+            <tr>
+
+                <td colspan="7" class="text-center text-muted">
+                    No prescriptions found
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

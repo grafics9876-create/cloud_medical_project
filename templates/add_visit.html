@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Add Visit{% endblock %}
+{% block page_title %}Add Medical Visit{% endblock %}
+
+{% block content %}
+
+<div class="card-box" style="max-width:850px; margin:auto;">
+    <h4 class="mb-4">Medical Visit Details</h4>
+
+    <form method="POST">
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label">Visit Date</label>
+                <input type="date" name="visit_date" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Doctor Name</label>
+                <input type="text" name="doctor_name" class="form-control" value="{{ session.get('full_name') }}" required>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label">Diagnosis</label>
+                <textarea name="diagnosis" class="form-control" rows="5" required></textarea>
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="/patients" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Visit</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

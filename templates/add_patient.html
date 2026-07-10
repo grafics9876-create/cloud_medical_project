@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Add Patient{% endblock %}
+{% block page_title %}Add Patient{% endblock %}
+
+{% block content %}
+
+<div class="card-box" style="max-width: 850px; margin: auto;">
+    <h4 class="mb-3">Basic Patient Record</h4>
+
+    <form method="POST" action="/add_patient" enctype="multipart/form-data">
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="full_name" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">ID Number</label>
+                <input type="text" name="id_number" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input type="text" name="phone" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Birth Date</label>
+                <input type="date" name="birth_date" class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Gender</label>
+                <select name="gender" class="form-select" required onchange="toggleFemaleFields()">
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div id="femaleFields" class="row g-3" style="display:none;">
+
+                <div class="col-md-6">
+                    <label class="form-label">Pregnant</label>
+                    <select name="pregnant" class="form-select">
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Nursing</label>
+                    <select name="nursing" class="form-select">
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label">Patient Photo</label>
+                <input type="file" name="photo" class="form-control" accept="image/*">
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="/patients" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Patient</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function toggleFemaleFields() {
+    const gender = document.querySelector('[name="gender"]').value;
+    const box = document.getElementById("femaleFields");
+
+    if (gender === "Female") {
+        box.style.display = "flex";
+    } else {
+        box.style.display = "none";
+        document.querySelector('[name="pregnant"]').value = "No";
+        document.querySelector('[name="nursing"]').value = "No";
+    }
+}
+
+toggleFemaleFields();
+</script>
+
+{% endblock %}

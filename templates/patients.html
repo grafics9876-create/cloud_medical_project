@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Patients{% endblock %}
+{% block page_title %}Patient Management{% endblock %}
+
+{% block content %}
+
+<div class="card-box">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <form method="GET" action="/patients" class="d-flex" style="width:420px;">
+            <input type="text" name="search" class="form-control me-2"
+                   placeholder="Search patient..."
+                   value="{{ request.args.get('search','') }}">
+            <button class="btn btn-primary">Search</button>
+        </form>
+
+        <a href="/add_patient" class="btn btn-success">Add Patient</a>
+    </div>
+
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Photo</th>
+                <th>ID Number</th>
+                <th>Full Name</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Pregnant</th>
+                <th>Nursing</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th width="220">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for patient in patients %}
+            <tr>
+                <td>
+                    {% if patient.photo %}
+                        <img src="{{ url_for('static', filename=patient.photo) }}"
+                             width="55" height="55"
+                             style="border-radius:50%; object-fit:cover;">
+                    {% else %}
+                        <img src="{{ url_for('static', filename='images/default-user.png') }}"
+                             width="55" height="55"
+                             style="border-radius:50%;">
+                    {% endif %}
+                </td>
+
+                <td>{{ patient.id_number }}</td>
+                <td>{{ patient.full_name }}</td>
+                <td>{{ patient.age }}</td>
+                <td>{{ patient.gender }}</td>
+                <td>{{ patient.pregnant }}</td>
+                <td>{{ patient.nursing }}</td>
+                <td>{{ patient.email }}</td>
+                <td>{{ patient.phone }}</td>
+
+                <td>
+                    <a href="/edit_patient/{{ patient.id }}" class="btn btn-outline-primary btn-sm">Edit</a>
+                    <a href="/delete_patient/{{ patient.id }}" class="btn btn-outline-danger btn-sm"
+                       onclick="return confirm('Delete this patient?')">Delete</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="10" class="text-center text-muted py-4">
+                    No patients found.
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}

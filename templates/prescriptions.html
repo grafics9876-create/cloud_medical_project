@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Prescriptions{% endblock %}
+{% block page_title %}Patient Prescriptions{% endblock %}
+
+{% block content %}
+
+<div class="card-box">
+
+    <table class="table table-hover align-middle">
+
+        <thead class="table-light">
+            <tr>
+                <th>Medicine</th>
+                <th>Dosage</th>
+                <th>Instructions</th>
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+        {% for prescription in prescriptions %}
+
+        <tr>
+
+            <td>{{ prescription.medicine_name }}</td>
+            <td>{{ prescription.dosage }}</td>
+            <td>{{ prescription.instructions }}</td>
+
+            <td class="text-center">
+
+                <a href="/prescription_pdf/{{ prescription.id }}"
+                   class="btn btn-danger btn-sm">
+                    📄 Download PDF
+                </a>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+<a href="/patients" class="btn btn-secondary mt-3">
+    ← Back to Patients
+</a>
+
+{% endblock %}

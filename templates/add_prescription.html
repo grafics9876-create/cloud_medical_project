@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Add Prescription{% endblock %}
+{% block page_title %}Add Prescription{% endblock %}
+
+{% block content %}
+
+<div class="card-box" style="max-width:850px; margin:auto;">
+    <h4 class="mb-4">Prescription Details</h4>
+
+    <form method="POST">
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label">Medicine Name</label>
+                <input type="text" name="medicine_name"
+                       class="form-control" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Dosage</label>
+                <input type="text" name="dosage"
+                       class="form-control" required>
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label">Instructions</label>
+                <textarea name="instructions"
+                          class="form-control"
+                          rows="5"
+                          required></textarea>
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="/patients" class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                Save Prescription
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

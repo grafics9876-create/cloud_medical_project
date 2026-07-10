@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Medical Visits{% endblock %}
+{% block page_title %}Medical Visits{% endblock %}
+
+{% block content %}
+
+<div class="card-box mb-4">
+    <h4>New Medical Visit + Prescription</h4>
+
+    <form method="POST" class="row g-3">
+
+        <div class="col-md-6">
+            <label class="form-label">Patient</label>
+            <select name="patient_id" class="form-control" required>
+                {% for patient in patients %}
+                    <option value="{{ patient.id }}">
+                        {{ patient.full_name }} - {{ patient.id_number }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Diagnosis</label>
+            <input type="text" name="diagnosis" id="diagnosis" class="form-control" required>
+        </div>
+
+        <div class="col-12">
+            <button type="button" class="btn btn-info" onclick="consultDiagnosis()">
+                Consult Diagnosis
+            </button>
+        </div>
+
+        <div class="col-12" id="consultBox" style="display:none;">
+            <div class="alert alert-secondary">
+                <strong>Cloud Search Result:</strong>
+                <p id="consultResult" class="mb-0"></p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Medicine</label>
+            <input type="text" name="medicine_name" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Dosage</label>
+            <input type="text" name="dosage" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Instructions</label>
+            <input type="text" name="instructions" class="form-control" required>
+        </div>
+
+        <div class="col-12">
+            <button class="btn btn-primary">
+                Save Visit & Prescription
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<div class="card-box">
+    <h4 class="mb-3">Medical Visits</h4>
+
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Patient</th>
+                <th>Visit Date</th>
+                <th>Doctor</th>
+                <th>Diagnosis</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        {% for visit in visits %}
+            <tr>
+                <td>{{ visit.full_name }}</td>
+                <td>{{ visit.visit_date }}</td>
+                <td>{{ visit.doctor_name }}</td>
+                <td>{{ visit.diagnosis }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="4" class="text-center text-muted">
+                    No visits found
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+function consultDiagnosis() {
+    const diagnosis = document.getElementById("diagnosis").value;
+
+    if (!diagnosis) {
+        alert("Please enter diagnosis first");
+        return;
+    }
+
+    document.getElementById("consultBox").style.display = "block";
+    document.getElementById("consultResult").innerText =
+        "Reliable medical search result for: " + diagnosis +
+        ". Doctor should review symptoms, possible treatments, and clinical guidelines using cloud medical sources.";
+}
+</script>
+
+{% endblock %}

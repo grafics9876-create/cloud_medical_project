@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block page_title %}
+{% if session.get("role") == "doctor" %}
+Doctor Dashboard
+{% elif session.get("role") == "pharmacist" %}
+Pharmacist Dashboard
+{% else %}
+Admin Dashboard
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+{% if session.get("role") == "doctor" %}
+<div class="alert alert-info mb-4">
+    Welcome back, {{ session.get("full_name") }} |
+    Today: {{ current_date }}
+</div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+
+{% if session.get("role") == "doctor" %}
+
+    <div class="col-md-3">
+        <div class="card-box text-center">
+            <h6>My Patients</h6>
+            <h2>{{ patients_count }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-box text-center">
+            <h6>Today Visits</h6>
+            <h2>3</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-box text-center">
+            <h6>Open Prescriptions</h6>
+            <h2>5</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-box text-center">
+            <h6>Follow-up Patients</h6>
+            <h2>2</h2>
+        </div>
+    </div>
+
+{% elif session.get("role") == "pharmacist" %}
+
+    <div class="col-md-3">
+        <div class="card-box text-center">
+            <h6>Open Prescriptions</h6>
+            <h2>12</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-box text-center">
+            <h6>Dispensed Today</h6>
+            <h2>8</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-box text-center">
+            <h6>OCR Requests</h6>
+            <h2>4</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-box text-center">
+            <h6>Patient Searches</h6>
+            <h2>15</h2>
+        </div>
+    </div>
+
+{% else %}
+
+    <div class="col-md-3">
+        <div class="card-box text-center">
+            <h6>Total Patients</h6>
+            <h2>{{ patients_count }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-box text-center">
+            <h6>Male Patients</h6>
+            <h2>{{ male_count }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-box text-center">
+            <h6>Female Patients</h6>
+            <h2>{{ female_count }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card-box text-center">
+            <h6>Recent Records</h6>
+            <h2>{{ recent_patients|length }}</h2>
+        </div>
+    </div>
+
+{% endif %}
+
+</div>
+
+<div class="row g-4">
+
+    <div class="col-md-8">
+        <div class="card-box">
+
+            <h4>
+                {% if session.get("role") == "doctor" %}
+                    Recent Patients for Medical Review
+                {% elif session.get("role") == "pharmacist" %}
+                    Recent Prescriptions
+                {% else %}
+                    Recent Patient Records
+                {% endif %}
+            </h4>
+
+            <p class="text-muted">
+                                Latest records in the system
+            </p>
+
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Phone</th>
+
+                        {% if session.get("role") == "doctor" %}
+                            <th>Actions</th>
+                        {% elif session.get("role") == "pharmacist" %}
+                            <th>Status</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for patient in recent_patients %}
+
+                    <tr>
+                        <td>{{ patient.full_name }}</td>
+                        <td>{{ patient.age }}</td>
+                        <td>{{ patient.gender }}</td>
+                        <td>{{ patient.phone }}</td>
+
+                        {% if session.get("role") == "doctor" %}
+                        <td>
+                            <a href="/patients"
+                               class="btn btn-sm btn-outline-primary">
+                                View
+                            </a>
+
+                            <a href="/medical_visits"
+                               class="btn btn-sm btn-outline-success">
+                                New Visit
+                            </a>
+
+                            <a href="/prescriptions"
+                               class="btn btn-sm btn-outline-info">
+                                Prescription
+                            </a>
+                        </td>
+                        {% endif %}
+
+                        {% if session.get("role") == "pharmacist" %}
+                        <td>
+                            <span class="badge bg-warning">
+                                Open
+                            </span>
+                        </td>
+                        {% endif %}
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            No records found
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    <div class="col-md-4">
+
+        <div class="card-box mb-4">
+
+            <h4>Quick Actions</h4>
+
+            {% if session.get("role") == "admin" %}
+
+                <a href="/add_patient"
+                   class="btn btn-primary w-100 mb-2">
+                    Add Patient
+                </a>
+
+                <a href="/patients"
+                   class="btn btn-outline-primary w-100 mb-2">
+                    Manage Patients
+                </a>
+
+                <a href="/users"
+                   class="btn btn-outline-primary w-100">
+                    Manage Users
+                </a>
+
+            {% elif session.get("role") == "doctor" %}
+
+                <a href="/patients"
+                   class="btn btn-primary w-100 mb-2">
+                    My Patients
+                </a>
+
+                <a href="/medical_visits"
+                   class="btn btn-outline-primary w-100 mb-2">
+                    Medical Visits
+                </a>
+
+                <a href="/prescriptions"
+                   class="btn btn-outline-primary w-100 mb-2">
+                    Prescriptions
+                </a>
+
+                <a href="/add_patient"
+                   class="btn btn-outline-success w-100">
+                    Add Patient
+                </a>
+
+            {% elif session.get("role") == "pharmacist" %}
+
+                <a href="/pharmacy"
+                   class="btn btn-primary w-100 mb-2">
+                    Dispensing Queue
+                </a>
+
+                <a href="/prescriptions"
+                   class="btn btn-outline-primary w-100 mb-2">
+                    Patient Prescriptions
+                </a>
+
+                <a href="/ocr"
+                   class="btn btn-outline-success w-100">
+                    OCR Prescription
+                </a>
+
+            {% endif %}
+
+        </div>
+                {% if session.get("role") == "doctor" %}
+        <div class="card-box">
+            <h4>Today's Schedule</h4>
+
+            <ul class="list-group">
+                <li class="list-group-item">09:00 - Patient Checkup</li>
+                <li class="list-group-item">10:30 - Medical Review</li>
+                <li class="list-group-item">12:00 - Follow-up Visit</li>
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if session.get("role") == "pharmacist" %}
+        <div class="card-box">
+
+            <h4>Pharmacist Tasks</h4>
+
+            <ul class="list-group">
+
+                <li class="list-group-item">
+                     Search patient by ID
+                </li>
+
+                <li class="list-group-item">
+                     Dispense open prescriptions
+                </li>
+
+                <li class="list-group-item">
+                     Upload handwritten prescription
+                </li>
+
+                <li class="list-group-item">
+                     Check drug side effects
+                </li>
+
+            </ul>
+
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

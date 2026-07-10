@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Patient{% endblock %}
+{% block page_title %}Edit Patient{% endblock %}
+
+{% block content %}
+
+<div class="card-box" style="max-width:850px; margin:auto;">
+    <h4 class="mb-4">Edit Patient Record</h4>
+
+    <form method="POST" enctype="multipart/form-data">
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" name="full_name"
+                       value="{{ patient.full_name }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">ID Number</label>
+                <input type="text" class="form-control" name="id_number"
+                       value="{{ patient.id_number }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" name="email"
+                       value="{{ patient.email }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input type="text" class="form-control" name="phone"
+                       value="{{ patient.phone }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Birth Date</label>
+                <input type="date" class="form-control" name="birth_date"
+                       value="{{ patient.birth_date }}" required>
+            </div>
+
+                        <div class="col-md-6">
+                <label class="form-label">Gender</label>
+                <select class="form-select" name="gender" onchange="toggleFemaleFields()">
+                    <option value="Male" {% if patient.gender=="Male" %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if patient.gender=="Female" %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if patient.gender=="Other" %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+
+            <div id="femaleFields" class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Pregnant</label>
+                    <select class="form-select" name="pregnant">
+                        <option value="No" {% if patient.pregnant=="No" %}selected{% endif %}>No</option>
+                        <option value="Yes" {% if patient.pregnant=="Yes" %}selected{% endif %}>Yes</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Nursing</label>
+                    <select class="form-select" name="nursing">
+                        <option value="No" {% if patient.nursing=="No" %}selected{% endif %}>No</option>
+                        <option value="Yes" {% if patient.nursing=="Yes" %}selected{% endif %}>Yes</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label">Patient Photo</label>
+                <input type="file" class="form-control" name="photo" accept="image/*">
+            </div>
+
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4">
+            <a href="/patients" class="btn btn-secondary">Cancel</a>
+            <button class="btn btn-primary">Save Changes</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function toggleFemaleFields() {
+    const gender = document.querySelector('[name="gender"]').value;
+    const box = document.getElementById("femaleFields");
+
+    if (gender === "Female") {
+        box.style.display = "flex";
+    } else {
+        box.style.display = "none";
+        document.querySelector('[name="pregnant"]').value = "No";
+        document.querySelector('[name="nursing"]').value = "No";
+    }
+}
+
+toggleFemaleFields();
+</script>
+
+{% endblock %}
