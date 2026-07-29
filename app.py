@@ -12,31 +12,6 @@ from database.db import get_db_connection
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "local-development-key")
 
-
-# מודל ה-AI ייטען רק כאשר ENABLE_AI_OCR=true.
-# ב-Render החינמי משאירים את המשתנה כבוי.
-ENABLE_AI_OCR = os.getenv("ENABLE_AI_OCR", "false").lower() == "true"
-
-OCR_MODEL_NAME = "PaddlePaddle/PaddleOCR-VL-1.6"
-OCR_DEVICE = "cpu"
-
-ocr_processor = None
-ocr_model = None
-
-if ENABLE_AI_OCR:
-    import torch
-    from transformers import AutoProcessor, AutoModelForImageTextToText
-
-    OCR_DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-
-    ocr_processor = AutoProcessor.from_pretrained(OCR_MODEL_NAME)
-
-    ocr_model = AutoModelForImageTextToText.from_pretrained(
-        OCR_MODEL_NAME,
-        torch_dtype=torch.bfloat16 if OCR_DEVICE == "cuda" else torch.float32
-    ).to(OCR_DEVICE).eval()
-
-
 def calculate_age(birth_date):
     if not birth_date:
         return None
@@ -599,45 +574,57 @@ def ocr():
         if not image_file or not image_file.filename:
             extracted_text = "Please select an image."
         else:
-            os.makedirs("static/uploads/ocr", exist_ok=True)
-
-            filename = secure_filename(image_file.filename)
-            image_path = os.path.join("static/uploads/ocr", filename)
-            image_file.save(image_path)
-
             try:
-                image = Image.open(image_path).convert("RGB")
+                api_key = os.getenv("OCR_SPACE_API_KEY", "helloworld")
 
-                messages = [
-                    {
-                        "role": "user",
-                        "content": [
-                            {"type": "image", "image": image},
-                            {"type": "text", "text": "OCR:"}
-                        ]
-                    }
-                ]
+                response = requests.post(
+                    "https://api.ocr.space/parse/image",
+                    headers={"apikey": api_key},
+                    files={
+                        "file": (
+                            secure_filename(image_file.filename),
+                            image_file.stream,
+                            image_file.mimetype
+                        )
+                    },
+                    data={
+                        "language": "eng",
+                        "isOverlayRequired": "false",
+                        "OCREngine": "2",
+                        "scale": "true",
+                        "detectOrientation": "true"
+                    },
+                    timeout=30
+                )
 
-                inputs = ocr_processor.apply_chat_template(
-                    messages,
-                    add_generation_prompt=True,
-                    tokenize=True,
-                    return_dict=True,
-                    return_tensors="pt",
-                ).to(OCR_DEVICE)
+                response.raise_for_status()
+                data = response.json()
 
-                with torch.no_grad():
-                    outputs = ocr_model.generate(
-                        **inputs,
-                        max_new_tokens=512
+                if data.get("IsErroredOnProcessing"):
+                    error_message = data.get(
+                        "ErrorMessage",
+                        "OCR service returned an error."
                     )
 
-                prompt_length = inputs["input_ids"].shape[-1]
+                    if isinstance(error_message, list):
+                        error_message = " ".join(error_message)
 
-                extracted_text = ocr_processor.decode(
-                    outputs[0][prompt_length:-1],
-                    skip_special_tokens=True
-                )
+                    extracted_text = f"OCR error: {error_message}"
+
+                elif data.get("ParsedResults"):
+                    extracted_text = data["ParsedResults"][0].get(
+                        "ParsedText",
+                        ""
+                    ).strip()
+
+                    if not extracted_text:
+                        extracted_text = "No text was detected in the image."
+
+                else:
+                    extracted_text = "No text was detected in the image."
+
+            except requests.RequestException as error:
+                extracted_text = f"OCR cloud service error: {error}"
 
             except Exception as error:
                 extracted_text = f"OCR error: {error}"
