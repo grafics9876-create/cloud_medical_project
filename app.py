@@ -519,18 +519,55 @@ def drug_search():
             patient=None,
             side_effects="Please enter a medicine name."
         )
+
+    side_effects = "No cloud result found for this medicine."
+
+    searches = [
+        f'openfda.generic_name:"{medicine}"',
+        f'openfda.brand_name:"{medicine}"',
+        medicine
+    ]
+
     try:
-        response = requests.get(
-            "https://api.fda.gov/drug/label.json",
-            params={"search": f'openfda.generic_name:"{medicine}"', "limit": 1}
-        )
-        data = response.json()
-        side_effects = data["results"][0].get("adverse_reactions", ["No side effects found"])[0]
+        for search_query in searches:
+            response = requests.get(
+                "https://api.fda.gov/drug/label.json",
+                params={
+                    "search": search_query,
+                    "limit": 1
+                },
+                timeout=10
+            )
 
-    except Exception:
-        side_effects = "No cloud result found for this medicine."
+            if response.status_code != 200:
+                continue
 
-    return render_template("pharmacy.html", prescriptions=[], patient=None, side_effects=side_effects)
+            data = response.json()
+
+            if not data.get("results"):
+                continue
+
+            result = data["results"][0]
+
+            effects = (
+                result.get("adverse_reactions")
+                or result.get("warnings")
+                or result.get("warnings_and_cautions")
+            )
+
+            if effects:
+                side_effects = effects[0]
+                break
+
+    except requests.RequestException:
+        side_effects = "Cloud service is currently unavailable."
+
+    return render_template(
+        "pharmacy.html",
+        prescriptions=[],
+        patient=None,
+        side_effects=side_effects
+    )
 
 
 @app.route("/dispense/<int:id>")
