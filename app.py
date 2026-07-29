@@ -5,22 +5,36 @@ from werkzeug.utils import secure_filename
 from datetime import date
 import os
 import requests
+
 from database.db import get_db_connection
-from transformers import AutoProcessor, AutoModelForImageTextToText
-import torch
+
 
 app = Flask(__name__)
-app.secret_key = "medcore_secret_key"
+app.secret_key = os.getenv("SECRET_KEY", "local-development-key")
+
+
+# מודל ה-AI ייטען רק כאשר ENABLE_AI_OCR=true.
+# ב-Render החינמי משאירים את המשתנה כבוי.
+ENABLE_AI_OCR = os.getenv("ENABLE_AI_OCR", "false").lower() == "true"
 
 OCR_MODEL_NAME = "PaddlePaddle/PaddleOCR-VL-1.6"
-OCR_DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+OCR_DEVICE = "cpu"
 
-ocr_processor = AutoProcessor.from_pretrained(OCR_MODEL_NAME)
+ocr_processor = None
+ocr_model = None
 
-ocr_model = AutoModelForImageTextToText.from_pretrained(
-    OCR_MODEL_NAME,
-    torch_dtype=torch.bfloat16 if OCR_DEVICE == "cuda" else torch.float32
-).to(OCR_DEVICE).eval()
+if ENABLE_AI_OCR:
+    import torch
+    from transformers import AutoProcessor, AutoModelForImageTextToText
+
+    OCR_DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+
+    ocr_processor = AutoProcessor.from_pretrained(OCR_MODEL_NAME)
+
+    ocr_model = AutoModelForImageTextToText.from_pretrained(
+        OCR_MODEL_NAME,
+        torch_dtype=torch.bfloat16 if OCR_DEVICE == "cuda" else torch.float32
+    ).to(OCR_DEVICE).eval()
 
 
 def calculate_age(birth_date):
@@ -29,7 +43,10 @@ def calculate_age(birth_date):
 
     year, month, day = map(int, birth_date.split("-"))
     today = date.today()
-    return today.year - year - ((today.month, today.day) < (month, day))
+
+    return today.year - year - (
+        (today.month, today.day) < (month, day)
+    )
 
 
 @app.route("/")
@@ -39,9 +56,17 @@ def home():
 
     conn = get_db_connection()
 
-    patients_count = conn.execute("SELECT COUNT(*) FROM patients").fetchone()[0]
-    male_count = conn.execute("SELECT COUNT(*) FROM patients WHERE gender = 'Male'").fetchone()[0]
-    female_count = conn.execute("SELECT COUNT(*) FROM patients WHERE gender = 'Female'").fetchone()[0]
+    patients_count = conn.execute(
+        "SELECT COUNT(*) FROM patients"
+    ).fetchone()[0]
+
+    male_count = conn.execute(
+        "SELECT COUNT(*) FROM patients WHERE gender = 'Male'"
+    ).fetchone()[0]
+
+    female_count = conn.execute(
+        "SELECT COUNT(*) FROM patients WHERE gender = 'Female'"
+    ).fetchone()[0]
 
     recent_patients = conn.execute("""
         SELECT full_name, age, gender, phone
@@ -70,11 +95,22 @@ def switch_role(role):
         return "Invalid role"
 
     users = {
-        "admin": {"id": 1, "full_name": "System Admin", "role": "admin"},
-        "doctor": {"id": 2, "full_name": "Doctor User", "role": "doctor"},
-        "pharmacist": {"id": 3, "full_name": "Pharmacist User", "role": "pharmacist"}
+        "admin": {
+            "id": 1,
+            "full_name": "System Admin",
+            "role": "admin"
+        },
+        "doctor": {
+            "id": 2,
+            "full_name": "Doctor User",
+            "role": "doctor"
+        },
+        "pharmacist": {
+            "id": 3,
+            "full_name": "Pharmacist User",
+            "role": "pharmacist"
+        }
     }
-
     session["user_id"] = users[role]["id"]
     session["full_name"] = users[role]["full_name"]
     session["role"] = users[role]["role"]
