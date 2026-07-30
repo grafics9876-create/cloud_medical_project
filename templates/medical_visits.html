@@ -96,18 +96,40 @@
 </div>
 
 <script>
-function consultDiagnosis() {
-    const diagnosis = document.getElementById("diagnosis").value;
+async function consultDiagnosis() {
+    const diagnosis = document.getElementById("diagnosis").value.trim();
 
     if (!diagnosis) {
         alert("Please enter diagnosis first");
         return;
     }
 
-    document.getElementById("consultBox").style.display = "block";
-    document.getElementById("consultResult").innerText =
-        "Reliable medical search result for: " + diagnosis +
-        ". Doctor should review symptoms, possible treatments, and clinical guidelines using cloud medical sources.";
+    const consultBox = document.getElementById("consultBox");
+    const consultResult = document.getElementById("consultResult");
+
+    consultBox.style.display = "block";
+    consultResult.innerText = "Searching medical information...";
+
+    const formData = new FormData();
+    formData.append("diagnosis", diagnosis);
+
+    try {
+        const response = await fetch("/consult_diagnosis", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            consultResult.innerText = data.answer;
+        } else {
+            consultResult.innerText = data.error || "Search failed.";
+        }
+    } catch (error) {
+        consultResult.innerText =
+            "Unable to connect to the medical search service.";
+    }
 }
 </script>
 

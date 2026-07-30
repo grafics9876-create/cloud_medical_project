@@ -339,6 +339,48 @@ def edit_patient(id):
     conn.close()
 
     return render_template("edit_patient.html", patient=patient)
+
+@app.route("/consult_diagnosis", methods=["POST"])
+def consult_diagnosis():
+    if session.get("role") not in ["admin", "doctor"]:
+        return {"error": "Access denied"}, 403
+
+    diagnosis = request.form.get("diagnosis", "").strip()
+
+    if not diagnosis:
+        return {"error": "Please enter a diagnosis."}, 400
+
+    api_key = os.getenv("TAVILY_API_KEY")
+
+    if not api_key:
+        return {"error": "TAVILY_API_KEY is not configured."}, 500
+
+    try:
+        response = requests.post(
+            "https://api.tavily.com/search",
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "query": f"Reliable medical information about {diagnosis}: symptoms, treatments and clinical guidelines",
+                "search_depth": "basic",
+                "include_answer": True,
+                "max_results": 3
+            },
+            timeout=20
+        )
+
+        response.raise_for_status()
+        data = response.json()
+        answer = data.get("answer", "").strip()
+
+        return {"answer": answer or "No reliable information was found."}
+
+    except requests.RequestException as error:
+        return {"error": f"Medical search service unavailable: {error}"}, 502
+
+
 @app.route("/medical_visits", methods=["GET", "POST"])
 def medical_visits():
     if session.get("role") not in ["admin", "doctor"]:
