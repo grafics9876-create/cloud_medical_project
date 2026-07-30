@@ -395,7 +395,7 @@ def medical_visits():
         patients=patients
     )
 
-
+# TODO: Save PDF to cloud storage instead of local folder
 @app.route("/prescriptions")
 def prescriptions():
     if session.get("role") not in ["admin", "doctor", "pharmacist"]:
