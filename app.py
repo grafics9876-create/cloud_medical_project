@@ -3,11 +3,21 @@ from reportlab.pdfgen import canvas
 from PIL import Image
 from werkzeug.utils import secure_filename
 from datetime import date
+
 import os
+import tempfile
 import requests
+import cloudinary
+import cloudinary.uploader
 
 from database.db import get_db_connection
 
+cloudinary.config(
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
+    secure=True
+)
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY", "local-development-key")
@@ -468,21 +478,35 @@ def prescription_pdf(id):
     conn.close()
 
     if not prescription:
-        return "Prescription not found"
+        return "Prescription not found", 404
 
-    os.makedirs("pdfs", exist_ok=True)
-    file_path = f"pdfs/prescription_{id}.pdf"
+    temp_file = tempfile.NamedTemporaryFile(suffix=".pdf", delete=False)
+    file_path = temp_file.name
+    temp_file.close()
 
-    c = canvas.Canvas(file_path)
-    c.drawString(100, 800, "Medical Prescription")
-    c.drawString(100, 760, f"Patient: {prescription['full_name']}")
-    c.drawString(100, 740, f"ID Number: {prescription['id_number']}")
-    c.drawString(100, 700, f"Medicine: {prescription['medicine_name']}")
-    c.drawString(100, 680, f"Dosage: {prescription['dosage']}")
-    c.drawString(100, 660, f"Instructions: {prescription['instructions']}")
-    c.save()
+    try:
+        c = canvas.Canvas(file_path)
+        c.drawString(100, 800, "Medical Prescription")
+        c.drawString(100, 760, f"Patient: {prescription.full_name}")
+        c.drawString(100, 740, f"ID Number: {prescription.id_number}")
+        c.drawString(100, 700, f"Medicine: {prescription.medicine_name}")
+        c.drawString(100, 680, f"Dosage: {prescription.dosage}")
+        c.drawString(100, 660, f"Instructions: {prescription.instructions}")
+        c.save()
 
-    return send_file(file_path, as_attachment=True)
+        upload_result = cloudinary.uploader.upload(
+            file_path,
+            resource_type="raw",
+            public_id=f"prescriptions/prescription_{id}.pdf",
+            overwrite=True,
+            invalidate=True
+        )
+
+        return redirect(upload_result["secure_url"])
+
+    finally:
+        if os.path.exists(file_path):
+            os.remove(file_path)
 
 
 @app.route("/pharmacy", methods=["GET", "POST"])
@@ -675,6 +699,48 @@ def ocr():
         extracted_text=extracted_text
     )
 
+@app.route("/clinical_trials", methods=["GET"])
+def clinical_trials():
+    if session.get("role") != "doctor":
+        return "Access denied", 403
+
+    diagnosis = request.args.get("diagnosis", "").strip()
+    trials = []
+    error = None
+
+    if diagnosis:
+        try:
+            response = requests.get(
+                "https://clinicaltrials.gov/api/v2/studies",
+                params={
+                    "query.cond": diagnosis,
+                    "pageSize": 10,
+                    "format": "json"
+                },
+                timeout=15
+            )
+            response.raise_for_status()
+
+            for study in response.json().get("studies", []):
+                protocol = study.get("protocolSection", {})
+                identification = protocol.get("identificationModule", {})
+                status = protocol.get("statusModule", {})
+
+                trials.append({
+                    "nct_id": identification.get("nctId", "N/A"),
+                    "title": identification.get("briefTitle", "No title"),
+                    "status": status.get("overallStatus", "Unknown")
+                })
+
+        except requests.RequestException:
+            error = "Could not retrieve clinical trials."
+
+    return render_template(
+        "clinical_trials.html",
+        diagnosis=diagnosis,
+        trials=trials,
+        error=error
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)

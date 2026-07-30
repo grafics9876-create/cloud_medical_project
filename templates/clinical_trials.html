@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Clinical Trials{% endblock %}
+{% block page_title %}Clinical Trials Search{% endblock %}
+
+{% block content %}
+
+<div class="card-box">
+    <form method="GET" action="/clinical_trials" class="d-flex gap-2 mb-4">
+        <input type="text"
+               name="diagnosis"
+               class="form-control"
+               placeholder="Enter diagnosis..."
+               value="{{ diagnosis }}"
+               required>
+
+        <button class="btn btn-primary">Search Trials</button>
+    </form>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% for trial in trials %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5>{{ trial.title }}</h5>
+                <p><strong>NCT ID:</strong> {{ trial.nct_id }}</p>
+                <p><strong>Status:</strong> {{ trial.status }}</p>
+
+                <a href="https://clinicaltrials.gov/study/{{ trial.nct_id }}"
+                   target="_blank"
+                   class="btn btn-outline-primary btn-sm">
+                    View Study
+                </a>
+            </div>
+        </div>
+    {% else %}
+        {% if diagnosis %}
+            <p class="text-muted">No clinical trials found.</p>
+        {% endif %}
+    {% endfor %}
+</div>
+
+{% endblock %}
