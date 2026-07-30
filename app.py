@@ -44,11 +44,10 @@ def home():
     ).fetchone()[0]
 
     recent_patients = conn.execute("""
-        SELECT full_name, age, gender, phone
-        FROM patients
-        ORDER BY id DESC
-        LIMIT 5
-    """).fetchall()
+    SELECT TOP 5 full_name, age, gender, phone
+    FROM patients
+    ORDER BY id DESC
+""").fetchall()
 
     conn.close()
 

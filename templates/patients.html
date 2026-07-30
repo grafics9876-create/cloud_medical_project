@@ -9,13 +9,18 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <form method="GET" action="/patients" class="d-flex" style="width:420px;">
-            <input type="text" name="search" class="form-control me-2"
+            <input type="text"
+                   name="search"
+                   class="form-control me-2"
                    placeholder="Search patient..."
-                   value="{{ request.args.get('search','') }}">
+                   value="{{ request.args.get('search', '') }}">
+
             <button class="btn btn-primary">Search</button>
         </form>
 
-        <a href="/add_patient" class="btn btn-success">Add Patient</a>
+        {% if session.get("role") == "admin" %}
+            <a href="/add_patient" class="btn btn-success">Add Patient</a>
+        {% endif %}
     </div>
 
     <table class="table table-hover align-middle">
@@ -30,7 +35,10 @@
                 <th>Nursing</th>
                 <th>Email</th>
                 <th>Phone</th>
-                <th width="220">Actions</th>
+
+                {% if session.get("role") == "admin" %}
+                    <th width="220">Actions</th>
+                {% endif %}
             </tr>
         </thead>
 
@@ -40,12 +48,14 @@
                 <td>
                     {% if patient.photo %}
                         <img src="{{ url_for('static', filename=patient.photo) }}"
-                             width="55" height="55"
+                             width="55"
+                             height="55"
                              style="border-radius:50%; object-fit:cover;">
                     {% else %}
                         <img src="{{ url_for('static', filename='images/default-user.png') }}"
-                             width="55" height="55"
-                             style="border-radius:50%;">
+                             width="55"
+                             height="55"
+                             style="border-radius:50%; object-fit:cover;">
                     {% endif %}
                 </td>
 
@@ -58,15 +68,26 @@
                 <td>{{ patient.email }}</td>
                 <td>{{ patient.phone }}</td>
 
-                <td>
-                    <a href="/edit_patient/{{ patient.id }}" class="btn btn-outline-primary btn-sm">Edit</a>
-                    <a href="/delete_patient/{{ patient.id }}" class="btn btn-outline-danger btn-sm"
-                       onclick="return confirm('Delete this patient?')">Delete</a>
-                </td>
+                {% if session.get("role") == "admin" %}
+                    <td>
+                        <a href="/edit_patient/{{ patient.id }}"
+                           class="btn btn-outline-primary btn-sm">
+                            Edit
+                        </a>
+
+                        <a href="/delete_patient/{{ patient.id }}"
+                           class="btn btn-outline-danger btn-sm"
+                           onclick="return confirm('Delete this patient?')">
+                            Delete
+                        </a>
+                    </td>
+                {% endif %}
             </tr>
+
         {% else %}
             <tr>
-                <td colspan="10" class="text-center text-muted py-4">
+                <td colspan="{% if session.get('role') == 'admin' %}10{% else %}9{% endif %}"
+                    class="text-center text-muted py-4">
                     No patients found.
                 </td>
             </tr>

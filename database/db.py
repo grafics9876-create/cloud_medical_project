@@ -1,6 +1,9 @@
-import sqlite3
+import os
+import pyodbc
+
 
 def get_db_connection():
-    conn = sqlite3.connect("database/medical.db")
-    conn.row_factory = sqlite3.Row
+    conn = pyodbc.connect(
+        os.getenv("DB_CONNECTION_STRING")
+    )
     return conn

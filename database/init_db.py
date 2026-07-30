@@ -9,50 +9,50 @@ conn.execute("DROP TABLE IF EXISTS users")
 
 conn.execute("""
 CREATE TABLE users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    full_name TEXT,
-    email TEXT UNIQUE,
-    password TEXT,
-    role TEXT
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    full_name NVARCHAR(200),
+    email NVARCHAR(200) UNIQUE,
+    password NVARCHAR(200),
+    role NVARCHAR(50)
 )
 """)
 
 conn.execute("""
 CREATE TABLE patients (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    id_number TEXT UNIQUE,
-    full_name TEXT,
-    email TEXT,
-    phone TEXT,
-    birth_date TEXT,
-    age INTEGER,
-    gender TEXT,
-    pregnant TEXT,
-    nursing TEXT,
-    photo TEXT
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    id_number NVARCHAR(50) UNIQUE,
+    full_name NVARCHAR(200),
+    email NVARCHAR(200),
+    phone NVARCHAR(50),
+    birth_date NVARCHAR(20),
+    age INT,
+    gender NVARCHAR(20),
+    pregnant NVARCHAR(10),
+    nursing NVARCHAR(10),
+    photo NVARCHAR(500)
 )
 """)
 
 conn.execute("""
 CREATE TABLE visits (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    patient_id INTEGER,
-    visit_date TEXT,
-    doctor_name TEXT,
-    diagnosis TEXT,
-    FOREIGN KEY(patient_id) REFERENCES patients(id)
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    patient_id INT,
+    visit_date NVARCHAR(20),
+    doctor_name NVARCHAR(200),
+    diagnosis NVARCHAR(MAX),
+    FOREIGN KEY (patient_id) REFERENCES patients(id)
 )
 """)
 
 conn.execute("""
 CREATE TABLE prescriptions (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    patient_id INTEGER,
-    medicine_name TEXT,
-    dosage TEXT,
-    instructions TEXT,
-    status TEXT DEFAULT 'Open',
-    FOREIGN KEY(patient_id) REFERENCES patients(id)
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    patient_id INT,
+    medicine_name NVARCHAR(200),
+    dosage NVARCHAR(200),
+    instructions NVARCHAR(MAX),
+    status NVARCHAR(50) DEFAULT 'Open',
+    FOREIGN KEY (patient_id) REFERENCES patients(id)
 )
 """)
 
@@ -67,4 +67,4 @@ VALUES
 conn.commit()
 conn.close()
 
-print("Database created successfully")
+print("Cloud database created successfully")
